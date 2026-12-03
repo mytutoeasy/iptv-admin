@@ -1,0 +1,41 @@
+CREATE DATABASE IF NOT EXISTS iptv_admin CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE iptv_admin;
+
+CREATE TABLE IF NOT EXISTS admins (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS playlists (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(160) NOT NULL,
+  source_url TEXT NULL,
+  source_type ENUM('url','upload') NOT NULL DEFAULT 'url',
+  last_imported_at DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS categories (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL UNIQUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS channels (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  playlist_id BIGINT UNSIGNED NULL,
+  category_id BIGINT UNSIGNED NULL,
+  name VARCHAR(190) NOT NULL,
+  stream_url TEXT NOT NULL,
+  logo_url TEXT NULL,
+  tvg_id VARCHAR(190) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_channels_name (name),
+  CONSTRAINT fk_channel_playlist FOREIGN KEY (playlist_id) REFERENCES playlists(id) ON DELETE SET NULL,
+  CONSTRAINT fk_channel_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO categories(name) VALUES ('Uncategorized'),('News'),('Sports'),('Movies'),('Entertainment');
